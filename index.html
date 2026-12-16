@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendario de Vacaciones — Redacción</title>
+  <!-- Favicon SVG embebido para evitar error 404 en consola -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F172A'/%3E%3Crect x='12' y='16' width='40' height='36' rx='6' fill='%23FFFFFF'/%3E%3Crect x='12' y='16' width='40' height='12' rx='6' fill='%232563EB'/%3E%3Crect x='20' y='10' width='4' height='10' rx='2' fill='%2393C5FD'/%3E%3Crect x='40' y='10' width='4' height='10' rx='2' fill='%2393C5FD'/%3E%3Ccircle cx='24' cy='38' r='3' fill='%23059669'/%3E%3Ccircle cx='34' cy='38' r='3' fill='%232563EB'/%3E%3Ccircle cx='44' cy='38' r='3' fill='%23DC2626'/%3E%3C/svg%3E" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #F1F5F9;
+      border-radius: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    .calendar-cell {
+      min-height: 112px;
+    }
+    @media (max-width: 768px) {
+      .calendar-cell {
+        min-height: 82px;
+      }
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-report-area,
+      #print-report-area * {
+        visibility: visible;
+      }
+      #print-report-area {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: auto;
+        background: #FFFFFF !important;
+        padding: 24px !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ================= BARRA SUPERIOR ================= -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-[1680px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Título -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-blue-600/20 border border-blue-400/30 text-blue-300 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">
+            Calendario de Vacaciones — Redacción
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-300 font-medium">
+            Días hábiles Chile 2026–2027 • Cobertura editorial • Gemini AI
+          </p>
+        </div>
+      </div>
+
+      <!-- Acciones -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="openPersonModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg transition shadow-xs">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+          </svg>
+          <span>+ Agregar persona</span>
+        </button>
+
+        <button type="button" onclick="openBookingModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-500 rounded-lg transition shadow-xs">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+          </svg>
+          <span>+ Asignar vacaciones</span>
+        </button>
+
+        <button type="button" onclick="openHolidaysModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-100 bg-white/10 hover:bg-white/15 border border-white/15 rounded-lg transition">
+          <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+          <span>Feriados</span>
+        </button>
+
+        <button type="button" onclick="openModal('modal-backup')" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-200 bg-white/10 hover:bg-white/15 border border-white/15 rounded-lg transition">
+          <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+          </svg>
+          <span>Respaldo</span>
+        </button>
+
+        <button type="button" onclick="openGeminiModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg transition shadow-xs">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"></path>
+          </svg>
+          <span>Informe Gemini AI</span>
+          <span id="api-status-dot" class="w-2 h-2 rounded-full bg-amber-300" title="Estado API Key"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= BANNER PERFILES PENDIENTES ================= -->
+  <div id="pending-banner" class="hidden bg-amber-50 border-b border-amber-200">
+    <div class="max-w-[1680px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-200 text-amber-900 font-bold shrink-0">!</span>
+        <span class="font-medium">Perfiles por definir (haz clic para completar):</span>
+        <div id="pending-links-container" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+      <button type="button" onclick="dismissPendingBanner()" class="text-amber-700 hover:text-amber-950 font-semibold px-2 py-0.5 rounded hover:bg-amber-100 transition">
+        Ocultar ✕
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= CONTENIDO PRINCIPAL ================= -->
+  <main class="flex-1 max-w-[1680px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- 4 TARJETAS KPI COMPACTAS -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total del equipo</p>
+        <div class="flex items-baseline gap-2 mt-1">
+          <p id="kpi-total-team" class="text-2xl font-extrabold text-slate-900">0</p>
+          <span id="kpi-overdraft" class="text-xs text-slate-500">Sin sobregiros</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">De vacaciones en el mes</p>
+        <div class="flex items-baseline gap-2 mt-1">
+          <p id="kpi-month-people" class="text-2xl font-extrabold text-blue-600">0</p>
+          <span id="kpi-month-blocks" class="text-xs text-slate-500">0 bloques</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Días con vacío crítico</p>
+        <div class="flex items-baseline gap-2 mt-1">
+          <p id="kpi-critical-days" class="text-2xl font-extrabold text-rose-600">0</p>
+          <span id="kpi-amber-days" class="text-xs text-amber-600 font-medium">0 en alerta</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Saldo promedio disponible</p>
+        <div class="flex items-baseline gap-2 mt-1">
+          <p id="kpi-avg-balance" class="text-2xl font-extrabold text-slate-900">0 d.h.</p>
+          <span class="text-xs text-slate-500">días hábiles</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- DISEÑO DE 2 COLUMNAS -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- COLUMNA IZQUIERDA: EQUIPO -->
+      <aside class="xl:col-span-4 2xl:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden order-2 xl:order-1">
+        <div class="p-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-900">Equipo (<span id="sidebar-team-count">0</span>)</h2>
+            <p class="text-[11px] text-slate-500">Saldo en días hábiles</p>
+          </div>
+          <button type="button" onclick="openPersonModal()" class="px-2.5 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg transition shadow-xs">
+            + Agregar
+          </button>
+        </div>
+
+        <div class="p-2.5 border-b border-slate-100 bg-white">
+          <input id="search-team" type="search" oninput="renderTeamSidebar()" placeholder="Buscar por nombre o cargo..." class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-blue-500 transition" />
+        </div>
+
+        <div id="team-sidebar-list" class="p-3 space-y-2.5 max-h-[680px] overflow-y-auto custom-scroll"></div>
+      </aside>
+
+      <!-- COLUMNA PRINCIPAL: CALENDARIO MENSUAL -->
+      <section class="xl:col-span-8 2xl:col-span-9 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden order-1 xl:order-2">
+        <!-- Controles del Calendario -->
+        <div class="p-4 border-b border-slate-200 bg-slate-50/80 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <div class="inline-flex items-center bg-white border border-slate-300 rounded-lg shadow-xs overflow-hidden">
+              <button type="button" onclick="changeMonth(-1)" title="Mes anterior" class="px-2.5 py-1.5 text-slate-600 hover:bg-slate-100 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
+              </button>
+              <span id="calendar-month-label" class="px-3 py-1.5 text-sm font-bold text-slate-900 min-w-[145px] text-center"></span>
+              <button type="button" onclick="changeMonth(1)" title="Mes siguiente" class="px-2.5 py-1.5 text-slate-600 hover:bg-slate-100 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+              </button>
+            </div>
+            <button type="button" onclick="goToToday()" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 transition">
+              Hoy
+            </button>
+          </div>
+
+          <!-- Leyenda -->
+          <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-600">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-blue-600 inline-block"></span> Confirmado</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded border-2 border-dashed border-blue-600 bg-blue-50 inline-block"></span> Tentativo (⏳)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-100 border border-rose-400 inline-block"></span> Vacío Crítico</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-200 border border-slate-300 inline-block"></span> Feriado / Fin de semana</span>
+          </div>
+        </div>
+
+        <!-- Encabezado Lun a Dom -->
+        <div class="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-center text-xs font-bold text-slate-600">
+          <div class="py-2.5 border-r border-slate-200/70">Lun</div>
+          <div class="py-2.5 border-r border-slate-200/70">Mar</div>
+          <div class="py-2.5 border-r border-slate-200/70">Mié</div>
+          <div class="py-2.5 border-r border-slate-200/70">Jue</div>
+          <div class="py-2.5 border-r border-slate-200/70">Vie</div>
+          <div class="py-2.5 border-r border-slate-200/70 text-slate-400 bg-slate-100/70">Sáb</div>
+          <div class="py-2.5 text-slate-400 bg-slate-100/70">Dom</div>
+        </div>
+
+        <!-- Grilla del Calendario -->
+        <div id="calendar-grid" class="grid grid-cols-7 divide-x divide-y divide-slate-200 bg-slate-200/40"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ================= MODALES ================= -->
+
+  <!-- MODAL 1: AGREGAR / EDITAR PERSONA -->
+  <div id="modal-person" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 id="person-modal-title" class="text-base font-bold text-slate-900">Agregar Persona</h3>
+          <p class="text-xs text-slate-500">Define nombre, cargo, grupo crítico y días hábiles anuales</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-person')" class="text-slate-400 hover:text-slate-700 text-lg leading-none">✕</button>
+      </div>
+
+      <form onsubmit="savePerson(event)" class="p-5 space-y-4 overflow-y-auto custom-scroll">
+        <input type="hidden" id="person-id" />
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre completo <span class="text-rose-500">*</span></label>
+          <input id="person-name" type="text" required placeholder="Ej. Camila Rojas" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-600" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Cargo / Función <span class="text-rose-500">*</span></label>
+          <input id="person-role" type="text" required placeholder="Ej. Periodista Política" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600" />
+          <div class="flex flex-wrap gap-1.5 mt-1.5">
+            <button type="button" onclick="quickSetRole('Periodista', 'Cargo único')" class="px-2 py-0.5 text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md transition">Periodista</button>
+            <button type="button" onclick="quickSetRole('Fotógrafo / Gráfico', 'Fotógrafos')" class="px-2 py-0.5 text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md transition">Fotógrafo</button>
+            <button type="button" onclick="quickSetRole('Editor', 'Cargo único')" class="px-2 py-0.5 text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md transition">Editor</button>
+            <button type="button" onclick="quickSetRole('Diseñador(a)', 'Cargo único')" class="px-2 py-0.5 text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md transition">Diseñador</button>
+            <button type="button" onclick="quickSetRole('Conductor', 'Conductores')" class="px-2 py-0.5 text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md transition">Conductor</button>
+            <button type="button" onclick="quickSetRole('Comunicador Audiovisual', 'Cargo único')" class="px-2 py-0.5 text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md transition">Audiovisual</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-8">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Grupo de cobertura crítica</label>
+            <select id="person-group" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600">
+              <option value="Editores fin de semana">Editores fin de semana</option>
+              <option value="Economía">Economía</option>
+              <option value="Conductores">Conductores</option>
+              <option value="Fotógrafos">Fotógrafos</option>
+              <option value="Cargo único">Cargo único</option>
+              <option value="Ninguno">Ninguno</option>
+            </select>
+          </div>
+          <div class="sm:col-span-4">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Días hábiles / año</label>
+            <input id="person-days" type="number" min="1" max="60" required value="15" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Color identificador</label>
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="person-color-swatches" class="flex flex-wrap items-center gap-1.5"></div>
+            <label class="inline-flex items-center gap-1.5 px-2 py-1 text-[11px] font-medium text-slate-600 bg-slate-100 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-200 transition">
+              <span>Libre:</span>
+              <input id="person-color" type="color" value="#2563EB" onchange="renderColorSwatches(this.value)" class="w-5 h-5 border-0 bg-transparent cursor-pointer p-0" />
+            </label>
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-amber-50/70 border border-amber-200 cursor-pointer">
+          <input id="person-pending" type="checkbox" class="w-4 h-4 rounded text-amber-600" />
+          <span class="text-xs font-medium text-amber-900">Dejar como pendiente <strong>(Por definir)</strong></span>
+        </label>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="closeModal('modal-person')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition">Cancelar</button>
+          <button type="submit" id="btn-save-person" class="px-4 py-2 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg transition shadow-xs">Guardar persona</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ASIGNAR / REAGENDAR VACACIONES -->
+  <div id="modal-booking" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 id="booking-modal-title" class="text-base font-bold text-slate-900">Asignar Vacaciones</h3>
+          <p class="text-xs text-slate-500">Solo se descuentan días hábiles (Lun–Vie sin feriados legales)</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-booking')" class="text-slate-400 hover:text-slate-700 text-lg leading-none">✕</button>
+      </div>
+
+      <form onsubmit="saveBooking(event)" class="p-5 space-y-4 overflow-y-auto custom-scroll">
+        <input type="hidden" id="booking-id" />
+
+        <!-- Comparación visual en modo reagendar -->
+        <div id="reschedule-comparison" class="hidden p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="bg-white/80 rounded-lg p-2 border border-indigo-100">
+              <span class="block text-[10px] font-bold uppercase text-indigo-500">Fechas anteriores</span>
+              <span id="reschedule-old-dates" class="font-mono font-bold text-slate-800"></span>
+            </div>
+            <div class="bg-white rounded-lg p-2 border border-indigo-300">
+              <span class="block text-[10px] font-bold uppercase text-indigo-700">Nuevas fechas</span>
+              <span id="reschedule-new-dates" class="font-mono font-bold text-indigo-900"></span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Persona</label>
+          <select id="booking-worker" required onchange="updateBookingPreview()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"></select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Fecha inicio</label>
+            <input id="booking-start" type="date" required onchange="updateBookingPreview()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Fecha fin</label>
+            <input id="booking-end" type="date" required onchange="updateBookingPreview()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Estado</label>
+            <select id="booking-status" onchange="updateBookingPreview()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600">
+              <option value="tentative">⏳ Tentativo (En evaluación)</option>
+              <option value="confirmed">✅ Confirmado</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nota / Reemplazo (opcional)</label>
+            <input id="booking-note" type="text" placeholder="Ej. Cubre Edgardo Mora" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600" />
+          </div>
+        </div>
+
+        <!-- Conteo en vivo de días hábiles -->
+        <div id="live-business-days-box" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1"></div>
+
+        <!-- Semáforo de impacto en vivo -->
+        <div id="live-impact-box" class="p-3.5 rounded-xl border text-xs space-y-1.5"></div>
+
+        <!-- Sugeridor de 3 alternativas -->
+        <div class="space-y-2">
+          <button type="button" onclick="suggestFreeAlternatives()" class="w-full py-2 px-3 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition flex items-center justify-center gap-1.5">
+            <span>✨ Sugerir fechas libres cercanas</span>
+          </button>
+          <div id="suggested-alternatives-box" class="hidden space-y-1.5"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200">
+          <button type="button" id="btn-delete-booking" onclick="requestDeleteBooking()" class="hidden px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg transition">
+            Eliminar bloque
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeModal('modal-booking')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition">Cancelar</button>
+            <button type="submit" id="btn-save-booking" class="px-4 py-2 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition shadow-xs">Guardar vacaciones</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: DETALLE DE COBERTURA DEL DÍA -->
+  <div id="modal-day-detail" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 id="day-detail-title" class="text-base font-bold text-slate-900">Detalle del Día</h3>
+          <p id="day-detail-subtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <button type="button" onclick="closeModal('modal-day-detail')" class="text-slate-400 hover:text-slate-700 text-lg leading-none">✕</button>
+      </div>
+      <div id="day-detail-body" class="p-5 space-y-4 overflow-y-auto custom-scroll"></div>
+      <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex justify-between items-center">
+        <button type="button" onclick="closeModal('modal-day-detail')" class="px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-200 rounded-lg transition">Cerrar</button>
+        <button type="button" onclick="assignFromSelectedDay()" class="px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition">
+          + Asignar vacaciones desde esta fecha
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: FERIADOS CHILE 2026–2027 -->
+  <div id="modal-holidays" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Feriados Legales de Chile</h3>
+          <p class="text-xs text-slate-500">Nunca descuentan días hábiles del saldo de vacaciones</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-holidays')" class="text-slate-400 hover:text-slate-700 text-lg leading-none">✕</button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
+        <form onsubmit="addHoliday(event)" class="flex flex-wrap gap-2">
+          <input id="holiday-date" type="date" required class="px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600" />
+          <input id="holiday-name" type="text" required placeholder="Nombre del feriado o interferiado" class="flex-1 min-w-[140px] px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600" />
+          <button type="submit" class="px-3.5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition">Agregar</button>
+        </form>
+
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-600">Filtrar por año:</span>
+          <select id="holiday-year-filter" onchange="renderHolidaysList()" class="px-2.5 py-1 text-xs font-semibold bg-white border border-slate-300 rounded-lg">
+            <option value="all">Todos los años</option>
+            <option value="2026">2026</option>
+            <option value="2027">2027</option>
+          </select>
+        </div>
+
+        <div id="holidays-list" class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: RESPALDO MINIMALISTA -->
+  <div id="modal-backup" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Respaldo del Calendario</h3>
+          <p class="text-xs text-slate-500">Sincroniza entre tu computador y celular</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-backup')" class="text-slate-400 hover:text-slate-700 text-lg leading-none">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
+          Los cambios se guardan automáticamente en este navegador. Descarga un archivo <strong>.json</strong> para respaldar o abrir el mismo calendario en otro dispositivo.
+        </p>
+        <div class="grid grid-cols-1 gap-2.5">
+          <button type="button" onclick="exportJSON()" class="w-full py-2.5 px-4 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition flex items-center justify-center gap-2">
+            <span>Descargar respaldo (.json)</span>
+          </button>
+          <label class="w-full py-2.5 px-4 text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer">
+            <span>Cargar respaldo (.json)</span>
+            <input type="file" accept=".json" onchange="importJSONFile(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex justify-end">
+        <button type="button" onclick="closeModal('modal-backup')" class="px-4 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-200 rounded-lg transition">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: INFORME GEMINI AI -->
+  <div id="modal-gemini" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div id="print-report-area" class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-5 py-4 bg-gradient-to-r from-slate-900 via-indigo-900 to-indigo-700 text-white flex flex-wrap items-center justify-between gap-3 no-print">
+        <div>
+          <h3 class="text-base font-bold">Informe Ejecutivo — Editor en Jefe</h3>
+          <p class="text-xs text-indigo-100">Cobertura editorial, vacíos críticos y recomendaciones de reagendamiento</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-gemini')" class="text-white/80 hover:text-white text-lg leading-none">✕</button>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 space-y-2.5 no-print">
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="input-gemini-key" type="password" placeholder="Tu API Key de Google AI Studio (se guarda solo en tu navegador)" class="flex-1 min-w-[220px] px-3 py-1.5 text-xs font-mono bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-600" />
+          <button type="button" onclick="saveApiKey()" class="px-3 py-1.5 text-xs font-semibold text-white bg-slate-800 hover:bg-slate-900 rounded-lg transition">Guardar</button>
+          <button type="button" onclick="clearApiKey()" class="px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg transition">Borrar</button>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] text-indigo-700 underline font-medium">Obtener gratis</a>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="gemini-scope" class="px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg">
+              <option value="month">Alcance: Mes visible</option>
+              <option value="quarter">Alcance: Trimestre (3 meses)</option>
+            </select>
+            <button type="button" onclick="generateGeminiReport()" id="btn-run-gemini" class="px-3.5 py-1.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition shadow-xs">
+              ✨ Generar con Gemini
+            </button>
+            <button type="button" onclick="generateLocalReport()" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg transition">
+              Análisis Rápido Local
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="copyReport()" id="btn-copy-report" disabled class="px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 disabled:opacity-40 transition">
+              Copiar informe
+            </button>
+            <button type="button" onclick="window.print()" id="btn-print-report" disabled class="px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 disabled:opacity-40 transition">
+              Imprimir / PDF
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="gemini-report-body" class="p-6 overflow-y-auto custom-scroll flex-1">
+        <div class="text-center py-8 max-w-md mx-auto">
+          <p class="text-sm font-bold text-slate-800">Listo para analizar la cobertura de la Redacción</p>
+          <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+            Usa <strong>"Generar con Gemini"</strong> con tu API Key de Google AI Studio o presiona <strong>"Análisis Rápido Local"</strong> para obtener un diagnóstico inmediato sin API Key.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 7: CONFIRMACIÓN (SIN confirm()) -->
+  <div id="modal-confirm" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full border border-slate-200 p-5">
+      <h3 id="confirm-title" class="text-base font-bold text-slate-900">Confirmar acción</h3>
+      <p id="confirm-message" class="text-xs text-slate-600 mt-2 leading-relaxed"></p>
+      <div class="flex justify-end gap-2 mt-5">
+        <button type="button" onclick="closeModal('modal-confirm')" class="px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Cancelar</button>
+        <button type="button" id="confirm-ok-btn" class="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ================= LÓGICA JAVASCRIPT ================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'calendario_vacaciones_redaccion_v6';
+      const API_KEY_STORAGE = 'calendario_vacaciones_gemini_key';
+
+      const MONTH_NAMES = [
+        'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+        'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+      ];
+      const DAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+
+      const SWATCH_COLORS = [
+        '#1D4ED8', '#047857', '#6D28D9', '#BE123C', '#0F766E',
+        '#0E7490', '#4338CA', '#9333EA', '#B45309', '#C2410C',
+        '#0369A1', '#4D7C0F', '#334155', '#E11D48'
+      ];
+
+      function getChileHolidays2026_2027() {
+        return [
+          { date: '2026-01-01', name: 'Año Nuevo' },
+          { date: '2026-04-03', name: 'Viernes Santo' },
+          { date: '2026-04-04', name: 'Sábado Santo' },
+          { date: '2026-05-01', name: 'Día del Trabajo' },
+          { date: '2026-05-21', name: 'Día de las Glorias Navales' },
+          { date: '2026-06-21', name: 'Día Nacional de los Pueblos Indígenas' },
+          { date: '2026-06-29', name: 'San Pedro y San Pablo' },
+          { date: '2026-07-16', name: 'Virgen del Carmen' },
+          { date: '2026-08-15', name: 'Asunción de la Virgen' },
+          { date: '2026-09-18', name: 'Independencia Nacional' },
+          { date: '2026-09-19', name: 'Día de las Glorias del Ejército' },
+          { date: '2026-10-12', name: 'Encuentro de Dos Mundos' },
+          { date: '2026-10-31', name: 'Día de las Iglesias Evangélicas' },
+          { date: '2026-11-01', name: 'Día de Todos los Santos' },
+          { date: '2026-12-08', name: 'Inmaculada Concepción' },
+          { date: '2026-12-25', name: 'Navidad' },
+          { date: '2027-01-01', name: 'Año Nuevo' },
+          { date: '2027-03-26', name: 'Viernes Santo' },
+          { date: '2027-03-27', name: 'Sábado Santo' },
+          { date: '2027-05-01', name: 'Día del Trabajo' },
+          { date: '2027-05-21', name: 'Día de las Glorias Navales' },
+          { date: '2027-06-21', name: 'Día Nacional de los Pueblos Indígenas' },
+          { date: '2027-06-28', name: 'San Pedro y San Pablo' },
+          { date: '2027-07-16', name: 'Virgen del Carmen' },
+          { date: '2027-08-15', name: 'Asunción de la Virgen' },
+          { date: '2027-09-18', name: 'Independencia Nacional' },
+          { date: '2027-09-19', name: 'Día de las Glorias del Ejército' },
+          { date: '2027-10-11', name: 'Encuentro de Dos Mundos' },
+          { date: '2027-10-31', name: 'Día de las Iglesias Evangélicas' },
+          { date: '2027-11-01', name: 'Día de Todos los Santos' },
+          { date: '2027-12-08', name: 'Inmaculada Concepción' },
+          { date: '2027-12-25', name: 'Navidad' }
+        ];
+      }
+
+      function getDefaultState() {
+        return {
+          bannerDismissed: false,
+          holidays: getChileHolidays2026_2027(),
+          workers: [
+            { id: 'w1',  name: 'PAULO INOSTROZA',          role: 'Periodista Deportes',                                   group: 'Cargo único',            totalDays: 15, color: '#1D4ED8', isPending: false },
+            { id: 'w2',  name: 'BRUNO ROZAS',              role: 'Periodista Economía',                                   group: 'Economía',               totalDays: 15, color: '#047857', isPending: false },
+            { id: 'w3',  name: 'MAURICIO MALDONADO',       role: 'Periodista Cultura / Editor fin de semana',             group: 'Editores fin de semana', totalDays: 15, color: '#6D28D9', isPending: false },
+            { id: 'w4',  name: 'NATALIA QUIERO',           role: 'Periodista Ciencia y Sociedad / Editora fin de semana', group: 'Editores fin de semana', totalDays: 15, color: '#BE123C', isPending: false },
+            { id: 'w5',  name: 'EDGARDO MORA',             role: 'Periodista Economía',                                   group: 'Economía',               totalDays: 15, color: '#0F766E', isPending: false },
+            { id: 'w6',  name: 'HUGO RAMOS',               role: 'Periodista Política',                                   group: 'Cargo único',            totalDays: 15, color: '#0E7490', isPending: false },
+            { id: 'w7',  name: 'Eduardo Bascuñán',         role: 'Periodista área digital',                               group: 'Cargo único',            totalDays: 15, color: '#4338CA', isPending: false },
+            { id: 'w8',  name: 'Ana Troncoso',             role: 'Diseñadora Digital y PDF',                              group: 'Cargo único',            totalDays: 15, color: '#9333EA', isPending: false },
+            { id: 'w9',  name: 'Mauricio Figueroa',        role: 'Conductor',                                             group: 'Conductores',            totalDays: 15, color: '#B45309', isPending: false },
+            { id: 'w10', name: 'José Luis',                role: 'Conductor',                                             group: 'Conductores',            totalDays: 15, color: '#C2410C', isPending: false },
+            { id: 'w11', name: 'Manuel Mena',              role: 'Comunicador Audiovisual Digital',                       group: 'Cargo único',            totalDays: 15, color: '#0369A1', isPending: false },
+            { id: 'w12', name: 'Fotógrafo 1 (Por definir)',role: 'Fotógrafo / Gráfico',                                   group: 'Fotógrafos',             totalDays: 15, color: '#4D7C0F', isPending: true  },
+            { id: 'w13', name: 'Fotógrafo 2 (Por definir)',role: 'Fotógrafo / Gráfico',                                   group: 'Fotógrafos',             totalDays: 15, color: '#3F6212', isPending: true  },
+            { id: 'w14', name: 'Editor (Por definir)',     role: 'Editor',                                                group: 'Cargo único',            totalDays: 15, color: '#334155', isPending: true  }
+          ],
+          bookings: []
+        };
+      }
+
+      // --- ESTADO GLOBAL ---
+      let appState = loadState();
+      const nowInit = new Date();
+      let currentYear = nowInit.getFullYear();
+      let currentMonth = nowInit.getMonth();
+      let selectedDayKey = null;
+      let lastReportRawText = '';
+
+      // --- PERSISTENCIA SEGURA ---
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && Array.isArray(parsed.workers) && Array.isArray(parsed.bookings)) {
+              if (!Array.isArray(parsed.holidays)) {
+                parsed.holidays = getChileHolidays2026_2027();
+              }
+              return parsed;
+            }
+          }
+        } catch (err) {
+          console.warn('Error leyendo localStorage:', err);
+        }
+        return getDefaultState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (err) {
+          showToast('No se pudo guardar en localStorage.', 'error');
+        }
+      }
+
+      // --- UTILIDADES DE FECHA LOCAL ---
+      function parseDateLocal(str) {
+        const parts = str.split('-').map(Number);
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      function formatDateLocal(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function addDaysLocal(dateStr, days) {
+        const dt = parseDateLocal(dateStr);
+        dt.setDate(dt.getDate() + days);
+        return formatDateLocal(dt);
+      }
+
+      function isWeekend(dateStr) {
+        const dow = parseDateLocal(dateStr).getDay();
+        return dow === 0 || dow === 6;
+      }
+
+      function getHoliday(dateStr) {
+        return appState.holidays.find(function (h) { return h.date === dateStr; }) || null;
+      }
+
+      function isBusinessDay(dateStr) {
+        return !isWeekend(dateStr) && !getHoliday(dateStr);
+      }
+
+      function getBusinessDaysInRange(startStr, endStr) {
+        if (!startStr || !endStr || startStr > endStr) {
+          return { businessDays: [], skippedWeekends: 0, skippedHolidays: [] };
+        }
+        const businessDays = [];
+        let skippedWeekends = 0;
+        const skippedHolidays = [];
+
+        const cur = parseDateLocal(startStr);
+        const end = parseDateLocal(endStr);
+        let guard = 0;
+        while (cur <= end && guard < 400) {
+          const key = formatDateLocal(cur);
+          const dow = cur.getDay();
+          const hol = getHoliday(key);
+          if (dow === 0 || dow === 6) {
+            skippedWeekends++;
+          } else if (hol) {
+            skippedHolidays.push(hol);
+          } else {
+            businessDays.push(key);
+          }
+          cur.setDate(cur.getDate() + 1);
+          guard++;
+        }
+        return { businessDays: businessDays, skippedWeekends: skippedWeekends, skippedHolidays: skippedHolidays };
+      }
+
+      function getWorkerUsedDays(workerId, excludeBookingId) {
+        let total = 0;
+        appState.bookings.forEach(function (b) {
+          if (b.workerId === workerId && b.id !== excludeBookingId) {
+            total += getBusinessDaysInRange(b.startDate, b.endDate).businessDays.length;
+          }
+        });
+        return total;
+      }
+
+      function shortName(fullName) {
+        const parts = fullName.trim().split(/\s+/);
+        if (parts.length <= 1) return fullName;
+        if (fullName.toLowerCase().indexOf('por definir') !== -1) {
+          return parts.slice(0, 2).join(' ');
+        }
+        return parts[0] + ' ' + parts[1].charAt(0) + '.';
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // --- MOTOR DE COBERTURA EDITORIAL ---
+      function analyzeDayCoverage(dateKey, extraBooking, excludeBookingId) {
+        const totalWorkers = appState.workers.length;
+        if (totalWorkers === 0 || !isBusinessDay(dateKey)) {
+          return { absentBookings: [], absentWorkers: [], pct: 0, redReasons: [], amberReasons: [], level: 'ok' };
+        }
+
+        const activeBookings = appState.bookings.filter(function (b) {
+          return b.id !== excludeBookingId && dateKey >= b.startDate && dateKey <= b.endDate;
+        });
+        if (extraBooking && dateKey >= extraBooking.startDate && dateKey <= extraBooking.endDate) {
+          activeBookings.push(extraBooking);
+        }
+
+        const absentIds = new Set(activeBookings.map(function (b) { return b.workerId; }));
+        const absentWorkers = appState.workers.filter(function (w) { return absentIds.has(w.id); });
+        const pct = Math.round((absentWorkers.length / totalWorkers) * 100);
+
+        const redReasons = [];
+        const amberReasons = [];
+
+        // 1. Umbral global > 20% (Rojo) o cercano al 20% (Ámbar)
+        if (pct > 20) {
+          redReasons.push('Más del 20% del equipo ausente (' + absentWorkers.length + '/' + totalWorkers + ' = ' + pct + '%)');
+        } else if (pct >= 14 && absentWorkers.length >= 2) {
+          amberReasons.push('Ausencia cercana al 20% del equipo (' + absentWorkers.length + '/' + totalWorkers + ' = ' + pct + '%)');
+        }
+
+        // 2. Grupos críticos (Rojo si coinciden ambos / todos)
+        const pairGroups = ['Editores fin de semana', 'Economía', 'Conductores', 'Fotógrafos'];
+        pairGroups.forEach(function (gName) {
+          const members = appState.workers.filter(function (w) { return w.group === gName; });
+          const absent = members.filter(function (w) { return absentIds.has(w.id); });
+          if (absent.length === 0) return;
+
+          if (gName === 'Fotógrafos') {
+            if (members.length > 0 && absent.length >= members.length) {
+              redReasons.push('Todos los Fotógrafos de vacaciones (' + absent.length + '/' + members.length + ')');
+            }
+          } else if (absent.length >= 2 || (members.length > 1 && absent.length >= members.length)) {
+            redReasons.push('Choque crítico en ' + gName + ' (' + absent.map(function (w) { return w.name; }).join(' y ') + ')');
+          }
+        });
+
+        // 3. Cargo único (Ámbar)
+        absentWorkers.forEach(function (w) {
+          if (w.group === 'Cargo único') {
+            amberReasons.push('Cargo único ausente: ' + w.role + ' (' + w.name + ') — definir reemplazo');
+          }
+        });
+
+        let level = 'ok';
+        if (redReasons.length > 0) level = 'red';
+        else if (amberReasons.length > 0) level = 'amber';
+
+        return {
+          absentBookings: activeBookings,
+          absentWorkers: absentWorkers,
+          pct: pct,
+          redReasons: redReasons,
+          amberReasons: amberReasons,
+          level: level
+        };
+      }
+
+      // --- RENDERIZADO PRINCIPAL ---
+      function renderAll() {
+        renderPendingBanner();
+        renderKPIs();
+        renderTeamSidebar();
+        renderCalendar();
+      }
+
+      function renderPendingBanner() {
+        const pendingWorkers = appState.workers.filter(function (w) {
+          return w.isPending || w.name.toLowerCase().indexOf('por definir') !== -1;
+        });
+        const banner = document.getElementById('pending-banner');
+        const container = document.getElementById('pending-links-container');
+
+        if (pendingWorkers.length > 0 && !appState.bannerDismissed) {
+          container.innerHTML = pendingWorkers.map(function (w) {
+            return '<button type="button" onclick="openPersonModal(\'' + w.id + '\')" class="px-2 py-0.5 rounded-md bg-amber-200/80 hover:bg-amber-300 text-amber-950 font-bold transition">' +
+              escapeHtml(w.name) +
+              '</button>';
+          }).join('');
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+
+      function dismissPendingBanner() {
+        appState.bannerDismissed = true;
+        saveState();
+        renderPendingBanner();
+      }
+
+      function renderKPIs() {
+        const total = appState.workers.length;
+        const firstDay = formatDateLocal(new Date(currentYear, currentMonth, 1));
+        const lastDay = formatDateLocal(new Date(currentYear, currentMonth + 1, 0));
+
+        const monthBookings = appState.bookings.filter(function (b) {
+          return b.startDate <= lastDay && b.endDate >= firstDay;
+        });
+        const uniquePeople = new Set(monthBookings.map(function (b) { return b.workerId; })).size;
+
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+        let redDays = 0;
+        let amberDays = 0;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const key = formatDateLocal(new Date(currentYear, currentMonth, d));
+          if (isBusinessDay(key)) {
+            const cov = analyzeDayCoverage(key, null, null);
+            if (cov.level === 'red') redDays++;
+            else if (cov.level === 'amber') amberDays++;
+          }
+        }
+
+        let sumRem = 0;
+        let overdrafts = 0;
+        appState.workers.forEach(function (w) {
+          const rem = w.totalDays - getWorkerUsedDays(w.id, null);
+          sumRem += rem;
+          if (rem < 0) overdrafts++;
+        });
+        const avgRem = total > 0 ? (sumRem / total).toFixed(1) : '0';
+
+        document.getElementById('kpi-total-team').textContent = total;
+        const overEl = document.getElementById('kpi-overdraft');
+        overEl.textContent = overdrafts > 0 ? ('⚠ ' + overdrafts + ' sobregiro') : 'Sin sobregiros';
+        overEl.className = overdrafts > 0 ? 'text-xs text-rose-600 font-semibold' : 'text-xs text-slate-500';
+
+        document.getElementById('kpi-month-people').textContent = uniquePeople;
+        document.getElementById('kpi-month-blocks').textContent = monthBookings.length + ' bloques';
+        document.getElementById('kpi-critical-days').textContent = redDays;
+        document.getElementById('kpi-amber-days').textContent = amberDays + ' en alerta';
+        document.getElementById('kpi-avg-balance').textContent = avgRem + ' d.h.';
+      }
+
+      function renderTeamSidebar() {
+        document.getElementById('sidebar-team-count').textContent = appState.workers.length;
+        const container = document.getElementById('team-sidebar-list');
+        const q = (document.getElementById('search-team').value || '').trim().toLowerCase();
+
+        const list = appState.workers.filter(function (w) {
+          return !q || w.name.toLowerCase().indexOf(q) !== -1 || w.role.toLowerCase().indexOf(q) !== -1;
+        });
+
+        if (appState.workers.length === 0) {
+          container.innerHTML = '<div class="text-center py-8 text-xs text-slate-400">No hay personas en el equipo. Usa <strong>+ Agregar</strong>.</div>';
+          return;
+        }
+        if (list.length === 0) {
+          container.innerHTML = '<div class="text-center py-8 text-xs text-slate-400">Sin resultados para "' + escapeHtml(q) + '".</div>';
+          return;
+        }
+
+        container.innerHTML = list.map(function (w) {
+          const used = getWorkerUsedDays(w.id, null);
+          const rem = w.totalDays - used;
+          const pct = Math.min(100, Math.max(0, Math.round((rem / Math.max(1, w.totalDays)) * 100)));
+          const isOver = rem < 0;
+          const showGroupBadge = w.group && w.group !== 'Ninguno';
+
+          return '' +
+            '<div class="p-3 rounded-xl border border-slate-200 hover:border-slate-300 bg-white space-y-2 transition">' +
+              '<div class="flex items-start justify-between gap-2">' +
+                '<div class="min-w-0">' +
+                  '<div class="flex items-center gap-1.5">' +
+                    '<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:' + w.color + '"></span>' +
+                    '<span class="text-xs font-bold text-slate-900 truncate">' + escapeHtml(w.name) + '</span>' +
+                  '</div>' +
+                  '<p class="text-[11px] text-slate-500 truncate mt-0.5">' + escapeHtml(w.role) + '</p>' +
+                  (showGroupBadge ? '<span class="inline-block mt-1 px-1.5 py-0.5 text-[10px] font-semibold rounded bg-slate-100 text-slate-600">' + escapeHtml(w.group) + '</span>' : '') +
+                '</div>' +
+                '<div class="text-right shrink-0">' +
+                  '<div class="text-xs font-extrabold ' + (isOver ? 'text-rose-600' : 'text-slate-800') + '">' + rem + '/' + w.totalDays + ' d.h.</div>' +
+                  '<div class="text-[10px] text-slate-400">' + (isOver ? 'Sobregiro' : 'disponibles') + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">' +
+                '<div class="h-full rounded-full ' + (isOver ? 'bg-rose-500' : rem <= 3 ? 'bg-amber-500' : 'bg-blue-600') + '" style="width:' + pct + '%"></div>' +
+              '</div>' +
+              '<div class="flex items-center justify-between gap-1 pt-0.5">' +
+                '<button type="button" onclick="openBookingModal(null, null, \'' + w.id + '\')" class="px-2 py-1 text-[11px] font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-md transition">+ Vac.</button>' +
+                '<div class="flex items-center gap-1">' +
+                  '<button type="button" onclick="openPersonModal(\'' + w.id + '\')" title="Editar persona" class="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-md transition">' +
+                    '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>' +
+                  '</button>' +
+                  '<button type="button" onclick="requestDeleteWorker(\'' + w.id + '\')" title="Eliminar persona" class="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-md transition">' +
+                    '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>' +
+                  '</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+        }).join('');
+      }
+
+      function renderCalendar() {
+        document.getElementById('calendar-month-label').textContent = MONTH_NAMES[currentMonth] + ' ' + currentYear;
+
+        const firstOfMonth = new Date(currentYear, currentMonth, 1);
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+        const startOffset = (firstOfMonth.getDay() + 6) % 7;
+        const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+        const todayKey = formatDateLocal(new Date());
+
+        let html = '';
+
+        for (let i = 0; i < totalCells; i++) {
+          const dayNum = i - startOffset + 1;
+          if (dayNum < 1 || dayNum > daysInMonth) {
+            html += '<div class="calendar-cell bg-slate-50/70 p-2"></div>';
+            continue;
+          }
+
+          const dateKey = formatDateLocal(new Date(currentYear, currentMonth, dayNum));
+          const wknd = isWeekend(dateKey);
+          const holiday = getHoliday(dateKey);
+          const isToday = dateKey === todayKey;
+          const cov = analyzeDayCoverage(dateKey, null, null);
+
+          let cellBg = 'bg-white hover:bg-slate-50';
+          if (wknd || holiday) cellBg = 'bg-slate-100/85';
+          else if (cov.level === 'red') cellBg = 'bg-rose-50/75 hover:bg-rose-50';
+          else if (cov.level === 'amber') cellBg = 'bg-amber-50/45 hover:bg-amber-50';
+
+          let badgeHtml = '';
+          if (!wknd && !holiday && cov.level === 'red') {
+            badgeHtml = '<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-rose-100 text-rose-700 border border-rose-300" title="' + escapeHtml(cov.redReasons.join(' | ')) + '">⚠ Crítico</span>';
+          }
+
+          let holidayHtml = '';
+          if (holiday) {
+            holidayHtml = '<div class="px-1.5 py-0.5 rounded bg-slate-200/80 border border-slate-300 text-[10px] font-semibold text-slate-600 truncate" title="Feriado: ' + escapeHtml(holiday.name) + '">★ ' + escapeHtml(holiday.name) + '</div>';
+          }
+
+          let tagsHtml = '';
+          if (!wknd && !holiday && cov.absentBookings.length > 0) {
+            tagsHtml = '<div class="space-y-1 mt-0.5">' + cov.absentBookings.map(function (b) {
+              const w = appState.workers.find(function (x) { return x.id === b.workerId; });
+              if (!w) return '';
+              const isTent = b.status === 'tentative';
+              const styleAttr = isTent
+                ? ('border: 1.5px dashed ' + w.color + '; color: ' + w.color + '; background-color: ' + w.color + '14;')
+                : ('background-color: ' + w.color + '; color: #FFFFFF;');
+              return '<button type="button" onclick="event.stopPropagation(); openBookingModal(\'' + b.id + '\')" style="' + styleAttr + '" class="w-full text-left px-1.5 py-0.5 rounded text-[11px] font-semibold leading-tight truncate hover:opacity-90 transition block" title="' + escapeHtml(w.name) + ' • Clic para reagendar">' +
+                (isTent ? '⏳ ' : '') + escapeHtml(shortName(w.name)) +
+                '</button>';
+            }).join('') + '</div>';
+          }
+
+          html += '' +
+            '<div onclick="openDayDetailModal(\'' + dateKey + '\')" class="calendar-cell p-1.5 sm:p-2 transition cursor-pointer flex flex-col gap-1 ' + cellBg + '">' +
+              '<div class="flex items-center justify-between gap-1">' +
+                '<span class="text-xs font-bold w-6 h-6 flex items-center justify-center rounded-full ' + (isToday ? 'bg-blue-600 text-white' : wknd ? 'text-slate-400' : 'text-slate-700') + '">' + dayNum + '</span>' +
+                badgeHtml +
+              '</div>' +
+              holidayHtml +
+              tagsHtml +
+            '</div>';
+        }
+
+        document.getElementById('calendar-grid').innerHTML = html;
+      }
+
+      // --- NAVEGACIÓN ---
+      function changeMonth(delta) {
+        currentMonth += delta;
+        if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+        else if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+        renderAll();
+      }
+
+      function goToToday() {
+        const now = new Date();
+        currentYear = now.getFullYear();
+        currentMonth = now.getMonth();
+        renderAll();
+      }
+
+      // --- MODAL PERSONA ---
+      function renderColorSwatches(selectedColor) {
+        const container = document.getElementById('person-color-swatches');
+        container.innerHTML = SWATCH_COLORS.map(function (c) {
+          const isSelected = c.toLowerCase() === selectedColor.toLowerCase();
+          return '<button type="button" onclick="selectSwatchColor(\'' + c + '\')" style="background:' + c + '" class="w-6 h-6 rounded-full transition transform hover:scale-110 ' + (isSelected ? 'ring-2 ring-offset-2 ring-slate-900 scale-110' : '') + '" title="' + c + '"></button>';
+        }).join('');
+      }
+
+      function selectSwatchColor(hex) {
+        document.getElementById('person-color').value = hex;
+        renderColorSwatches(hex);
+      }
+
+      function quickSetRole(roleText, groupName) {
+        document.getElementById('person-role').value = roleText;
+        document.getElementById('person-group').value = groupName;
+      }
+
+      function openPersonModal(workerId) {
+        if (workerId) {
+          const w = appState.workers.find(function (x) { return x.id === workerId; });
+          if (!w) return;
+          document.getElementById('person-modal-title').textContent = 'Editar Persona';
+          document.getElementById('btn-save-person').textContent = 'Guardar cambios';
+          document.getElementById('person-id').value = w.id;
+          document.getElementById('person-name').value = w.name;
+          document.getElementById('person-role').value = w.role;
+          document.getElementById('person-group').value = w.group || 'Cargo único';
+          document.getElementById('person-days').value = w.totalDays;
+          document.getElementById('person-color').value = w.color;
+          document.getElementById('person-pending').checked = !!w.isPending;
+          renderColorSwatches(w.color);
+        } else {
+          const nextColor = SWATCH_COLORS[appState.workers.length % SWATCH_COLORS.length];
+          document.getElementById('person-modal-title').textContent = 'Agregar Persona';
+          document.getElementById('btn-save-person').textContent = 'Agregar persona';
+          document.getElementById('person-id').value = '';
+          document.getElementById('person-name').value = '';
+          document.getElementById('person-role').value = '';
+          document.getElementById('person-group').value = 'Cargo único';
+          document.getElementById('person-days').value = 15;
+          document.getElementById('person-color').value = nextColor;
+          document.getElementById('person-pending').checked = false;
+          renderColorSwatches(nextColor);
+        }
+        openModal('modal-person');
+      }
+
+      function savePerson(e) {
+        e.preventDefault();
+        const id = document.getElementById('person-id').value;
+        const name = document.getElementById('person-name').value.trim();
+        const role = document.getElementById('person-role').value.trim();
+        const group = document.getElementById('person-group').value;
+        const totalDays = parseInt(document.getElementById('person-days').value, 10) || 15;
+        const color = document.getElementById('person-color').value;
+        const isPending = document.getElementById('person-pending').checked || name.toLowerCase().indexOf('por definir') !== -1;
+
+        if (!name || !role) return;
+
+        if (id) {
+          const w = appState.workers.find(function (x) { return x.id === id; });
+          if (w) {
+            w.name = name;
+            w.role = role;
+            w.group = group;
+            w.totalDays = totalDays;
+            w.color = color;
+            w.isPending = isPending;
+          }
+          showToast(name + ' actualizado.', 'success');
+        } else {
+          appState.workers.push({
+            id: 'w_' + Date.now(),
+            name: name,
+            role: role,
+            group: group,
+            totalDays: totalDays,
+            color: color,
+            isPending: isPending
+          });
+          showToast(name + ' agregado al equipo.', 'success');
+        }
+
+        saveState();
+        renderAll();
+        closeModal('modal-person');
+      }
+
+      function requestDeleteWorker(id) {
+        const w = appState.workers.find(function (x) { return x.id === id; });
+        if (!w) return;
+        openConfirmModal(
+          'Eliminar persona',
+          '¿Eliminar a ' + w.name + ' (' + w.role + ') y todos sus bloques de vacaciones?',
+          function () {
+            appState.workers = appState.workers.filter(function (x) { return x.id !== id; });
+            appState.bookings = appState.bookings.filter(function (b) { return b.workerId !== id; });
+            saveState();
+            renderAll();
+            showToast(w.name + ' eliminado.', 'info');
+          }
+        );
+      }
+
+      // --- MODAL VACACIONES (ASIGNAR / REAGENDAR) ---
+      function openBookingModal(bookingId, defaultStartDate, defaultWorkerId) {
+        if (appState.workers.length === 0) {
+          showToast('Primero agrega una persona al equipo.', 'error');
+          openPersonModal();
+          return;
+        }
+
+        const workerSel = document.getElementById('booking-worker');
+        workerSel.innerHTML = appState.workers.map(function (w) {
+          const rem = w.totalDays - getWorkerUsedDays(w.id, bookingId || null);
+          return '<option value="' + w.id + '">' + escapeHtml(w.name) + ' — ' + escapeHtml(w.role) + ' (Saldo: ' + rem + ' d.h.)</option>';
+        }).join('');
+
+        const altBox = document.getElementById('suggested-alternatives-box');
+        altBox.classList.add('hidden');
+        altBox.innerHTML = '';
+
+        const compBox = document.getElementById('reschedule-comparison');
+        const delBtn = document.getElementById('btn-delete-booking');
+
+        if (bookingId) {
+          const b = appState.bookings.find(function (x) { return x.id === bookingId; });
+          if (!b) return;
+          document.getElementById('booking-modal-title').textContent = 'Reagendar / Editar Vacaciones';
+          document.getElementById('btn-save-booking').textContent = 'Guardar cambios';
+          document.getElementById('booking-id').value = b.id;
+          workerSel.value = b.workerId;
+          document.getElementById('booking-start').value = b.startDate;
+          document.getElementById('booking-end').value = b.endDate;
+          document.getElementById('booking-status').value = b.status;
+          document.getElementById('booking-note').value = b.note || '';
+
+          const oldDays = getBusinessDaysInRange(b.startDate, b.endDate).businessDays.length;
+          document.getElementById('reschedule-old-dates').textContent = b.startDate + ' → ' + b.endDate + ' (' + oldDays + ' d.h.)';
+          compBox.classList.remove('hidden');
+          delBtn.classList.remove('hidden');
+        } else {
+          document.getElementById('booking-modal-title').textContent = 'Asignar Vacaciones';
+          document.getElementById('btn-save-booking').textContent = 'Guardar vacaciones';
+          document.getElementById('booking-id').value = '';
+          if (defaultWorkerId) workerSel.value = defaultWorkerId;
+          const start = defaultStartDate || formatDateLocal(new Date(currentYear, currentMonth, 1));
+          document.getElementById('booking-start').value = start;
+          document.getElementById('booking-end').value = addDaysLocal(start, 4);
+          document.getElementById('booking-status').value = 'tentative';
+          document.getElementById('booking-note').value = '';
+          compBox.classList.add('hidden');
+          delBtn.classList.add('hidden');
+        }
+
+        updateBookingPreview();
+        openModal('modal-booking');
+      }
+
+      function updateBookingPreview() {
+        const bookingId = document.getElementById('booking-id').value || null;
+        const workerId = document.getElementById('booking-worker').value;
+        const startDate = document.getElementById('booking-start').value;
+        const endDate = document.getElementById('booking-end').value;
+        const status = document.getElementById('booking-status').value;
+
+        const worker = appState.workers.find(function (w) { return w.id === workerId; });
+        const daysBox = document.getElementById('live-business-days-box');
+        const impactBox = document.getElementById('live-impact-box');
+
+        if (!worker || !startDate || !endDate || startDate > endDate) {
+          daysBox.innerHTML = '<span class="text-rose-600 font-semibold">Selecciona un rango válido (inicio anterior o igual al fin).</span>';
+          impactBox.className = 'p-3.5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-500';
+          impactBox.innerHTML = 'Esperando fechas válidas...';
+          return;
+        }
+
+        const calc = getBusinessDaysInRange(startDate, endDate);
+        const usedOther = getWorkerUsedDays(workerId, bookingId);
+        const currentRem = worker.totalDays - usedOther;
+        const projectedRem = currentRem - calc.businessDays.length;
+        const isOver = projectedRem < 0;
+
+        if (bookingId) {
+          document.getElementById('reschedule-new-dates').textContent = startDate + ' → ' + endDate + ' (' + calc.businessDays.length + ' d.h.)';
+        }
+
+        const holNames = calc.skippedHolidays.length
+          ? ' (' + calc.skippedHolidays.map(function (h) { return h.name; }).join(', ') + ')'
+          : '';
+
+        daysBox.innerHTML = '' +
+          '<div class="flex flex-wrap items-center justify-between gap-2">' +
+            '<span class="font-bold text-slate-800">Consumo: <span class="text-blue-700 text-sm">' + calc.businessDays.length + ' días hábiles</span></span>' +
+            '<span class="font-bold ' + (isOver ? 'text-rose-600' : 'text-emerald-700') + '">Saldo: ' + currentRem + ' → ' + (isOver ? ('⚠ ' + projectedRem + ' d.h.') : (projectedRem + ' d.h.')) + '</span>' +
+          '</div>' +
+          '<div class="text-slate-500">Excluidos: <strong>' + calc.skippedWeekends + '</strong> días de fin de semana y <strong>' + calc.skippedHolidays.length + '</strong> feriados' + escapeHtml(holNames) + '.</div>';
+
+        const tempBooking = { id: 'temp', workerId: workerId, startDate: startDate, endDate: endDate, status: status };
+        const redDays = [];
+        const amberDays = [];
+
+        calc.businessDays.forEach(function (d) {
+          const cov = analyzeDayCoverage(d, tempBooking, bookingId);
+          if (cov.level === 'red') redDays.push({ date: d, reasons: cov.redReasons });
+          else if (cov.level === 'amber') amberDays.push({ date: d, reasons: cov.amberReasons });
+        });
+
+        if (calc.businessDays.length === 0) {
+          impactBox.className = 'p-3.5 rounded-xl border border-amber-300 bg-amber-50 text-xs text-amber-900';
+          impactBox.innerHTML = '<strong>⚠ Sin días hábiles:</strong> Todas las fechas elegidas son inhábiles.';
+        } else if (redDays.length > 0) {
+          impactBox.className = 'p-3.5 rounded-xl border border-rose-300 bg-rose-50 text-xs text-rose-900 space-y-1';
+          impactBox.innerHTML = '' +
+            '<div class="font-bold text-rose-700">🔴 VACÍO CRÍTICO DETECTADO (' + redDays.length + ' días hábiles)</div>' +
+            '<ul class="list-disc pl-4 space-y-0.5">' +
+              redDays.slice(0, 4).map(function (r) {
+                return '<li><strong>' + r.date + '</strong>: ' + escapeHtml(r.reasons.join(' • ')) + '</li>';
+              }).join('') +
+              (redDays.length > 4 ? '<li>...y ' + (redDays.length - 4) + ' días críticos más.</li>' : '') +
+            '</ul>';
+        } else if (amberDays.length > 0) {
+          impactBox.className = 'p-3.5 rounded-xl border border-amber-300 bg-amber-50 text-xs text-amber-900 space-y-1';
+          impactBox.innerHTML = '' +
+            '<div class="font-bold text-amber-800">🟡 ALERTA DE COBERTURA (' + amberDays.length + ' días)</div>' +
+            '<p>' + escapeHtml(amberDays[0].reasons[0]) + '.</p>';
+        } else {
+          impactBox.className = 'p-3.5 rounded-xl border border-emerald-300 bg-emerald-50 text-xs text-emerald-900';
+          impactBox.innerHTML = '<div class="font-bold text-emerald-700">🟢 ÓPTIMO — SIN CONFLICTOS CRÍTICOS</div><p>El equipo mantiene cobertura completa en este rango.</p>';
+        }
+      }
+
+      function suggestFreeAlternatives() {
+        const bookingId = document.getElementById('booking-id').value || null;
+        const workerId = document.getElementById('booking-worker').value;
+        const startDate = document.getElementById('booking-start').value;
+        const endDate = document.getElementById('booking-end').value;
+
+        const targetDays = Math.max(1, getBusinessDaysInRange(startDate, endDate).businessDays.length);
+        const alternatives = [];
+        let candidateStart = addDaysLocal(startDate, 1);
+
+        for (let step = 0; step < 90 && alternatives.length < 3; step++) {
+          if (!isBusinessDay(candidateStart)) {
+            candidateStart = addDaysLocal(candidateStart, 1);
+            continue;
+          }
+          const collected = [];
+          let cur = candidateStart;
+          while (collected.length < targetDays) {
+            if (isBusinessDay(cur)) collected.push(cur);
+            if (collected.length < targetDays) cur = addDaysLocal(cur, 1);
+          }
+          const candidateEnd = collected[collected.length - 1];
+          const tempBooking = { id: 'temp', workerId: workerId, startDate: candidateStart, endDate: candidateEnd, status: 'tentative' };
+          const hasRed = collected.some(function (d) {
+            return analyzeDayCoverage(d, tempBooking, bookingId).level === 'red';
+          });
+
+          if (!hasRed) {
+            if (alternatives.length === 0 || candidateStart > alternatives[alternatives.length - 1].end) {
+              alternatives.push({ start: candidateStart, end: candidateEnd, days: targetDays });
+            }
+          }
+          candidateStart = addDaysLocal(candidateStart, 1);
+        }
+
+        const box = document.getElementById('suggested-alternatives-box');
+        box.classList.remove('hidden');
+        if (alternatives.length === 0) {
+          box.innerHTML = '<div class="p-2.5 rounded-lg bg-slate-100 text-xs text-slate-600 text-center">No se encontraron rangos libres de vacíos críticos en los próximos 90 días.</div>';
+          return;
+        }
+
+        box.innerHTML = alternatives.map(function (alt, idx) {
+          return '<button type="button" onclick="applySuggestedRange(\'' + alt.start + '\', \'' + alt.end + '\')" class="w-full p-2.5 rounded-lg border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-left flex items-center justify-between text-xs transition">' +
+            '<span><strong class="text-emerald-800">Opción ' + (idx + 1) + ':</strong> <span class="font-mono font-semibold text-slate-800">' + alt.start + ' → ' + alt.end + '</span> (' + alt.days + ' d.h.)</span>' +
+            '<span class="font-bold text-emerald-700">Aplicar</span>' +
+          '</button>';
+        }).join('');
+      }
+
+      function applySuggestedRange(start, end) {
+        document.getElementById('booking-start').value = start;
+        document.getElementById('booking-end').value = end;
+        updateBookingPreview();
+        showToast('Rango aplicado: ' + start + ' → ' + end, 'success');
+      }
+
+      function saveBooking(e) {
+        e.preventDefault();
+        const id = document.getElementById('booking-id').value;
+        const workerId = document.getElementById('booking-worker').value;
+        const startDate = document.getElementById('booking-start').value;
+        const endDate = document.getElementById('booking-end').value;
+        const status = document.getElementById('booking-status').value;
+        const note = document.getElementById('booking-note').value.trim();
+
+        if (startDate > endDate) {
+          showToast('La fecha de inicio debe ser anterior o igual a la fecha fin.', 'error');
+          return;
+        }
+
+        if (id) {
+          const b = appState.bookings.find(function (x) { return x.id === id; });
+          if (b) {
+            b.workerId = workerId;
+            b.startDate = startDate;
+            b.endDate = endDate;
+            b.status = status;
+            b.note = note;
+          }
+          showToast('Vacaciones reagendadas.', 'success');
+        } else {
+          appState.bookings.push({
+            id: 'b_' + Date.now(),
+            workerId: workerId,
+            startDate: startDate,
+            endDate: endDate,
+            status: status,
+            note: note
+          });
+          showToast('Vacaciones asignadas.', 'success');
+        }
+
+        const dt = parseDateLocal(startDate);
+        currentYear = dt.getFullYear();
+        currentMonth = dt.getMonth();
+
+        saveState();
+        renderAll();
+        closeModal('modal-booking');
+      }
+
+      function requestDeleteBooking(id) {
+        const targetId = id || document.getElementById('booking-id').value;
+        if (!targetId) return;
+        openConfirmModal(
+          'Eliminar vacaciones',
+          '¿Deseas eliminar este bloque? Los días hábiles volverán al saldo de la persona.',
+          function () {
+            appState.bookings = appState.bookings.filter(function (b) { return b.id !== targetId; });
+            saveState();
+            renderAll();
+            closeModal('modal-booking');
+            showToast('Bloque eliminado.', 'info');
+          }
+        );
+      }
+
+      // --- MODAL DETALLE DEL DÍA ---
+      function openDayDetailModal(dateKey) {
+        selectedDayKey = dateKey;
+        const dt = parseDateLocal(dateKey);
+        const holiday = getHoliday(dateKey);
+        const wknd = isWeekend(dateKey);
+        const cov = analyzeDayCoverage(dateKey, null, null);
+
+        document.getElementById('day-detail-title').textContent = DAY_NAMES[dt.getDay()] + ' ' + dt.getDate() + ' de ' + MONTH_NAMES[dt.getMonth()] + ' ' + dt.getFullYear();
+        document.getElementById('day-detail-subtitle').textContent = wknd
+          ? 'Fin de semana (día inhábil)'
+          : holiday ? ('Feriado legal: ' + holiday.name + ' (no descuenta saldo)')
+          : ('Día hábil • ' + cov.absentWorkers.length + ' de ' + appState.workers.length + ' ausentes (' + cov.pct + '%)');
+
+        const body = document.getElementById('day-detail-body');
+        let html = '';
+
+        if (wknd || holiday) {
+          html = '<div class="p-4 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-700">Este día es <strong>inhábil</strong> y no descuenta días del saldo de vacaciones.</div>';
+        } else {
+          if (cov.redReasons.length > 0) {
+            html += '<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 space-y-1"><div class="font-bold">🔴 Vacío Crítico</div><ul class="list-disc pl-4">' +
+              cov.redReasons.map(function (r) { return '<li>' + escapeHtml(r) + '</li>'; }).join('') +
+              '</ul></div>';
+          }
+          if (cov.amberReasons.length > 0) {
+            html += '<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1"><div class="font-bold">🟡 Alerta de Cobertura</div><ul class="list-disc pl-4">' +
+              cov.amberReasons.map(function (r) { return '<li>' + escapeHtml(r) + '</li>'; }).join('') +
+              '</ul></div>';
+          }
+
+          if (cov.absentBookings.length === 0) {
+            html += '<div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium">🟢 Equipo completo activo en esta fecha.</div>';
+          } else {
+            html += '<div class="space-y-2"><h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Personas de vacaciones</h4>' +
+              cov.absentBookings.map(function (b) {
+                const w = appState.workers.find(function (x) { return x.id === b.workerId; });
+                if (!w) return '';
+                return '<div class="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-2 text-xs">' +
+                  '<div><div class="font-bold text-slate-900">' + escapeHtml(w.name) + '</div><div class="text-slate-500">' + escapeHtml(w.role) + ' • ' + b.startDate + ' → ' + b.endDate + '</div></div>' +
+                  '<button type="button" onclick="closeModal(\'modal-day-detail\'); openBookingModal(\'' + b.id + '\')" class="px-2.5 py-1 font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-md">Reagendar</button>' +
+                '</div>';
+              }).join('') +
+            '</div>';
+          }
+        }
+
+        body.innerHTML = html;
+        openModal('modal-day-detail');
+      }
+
+      function assignFromSelectedDay() {
+        const start = selectedDayKey;
+        closeModal('modal-day-detail');
+        openBookingModal(null, start, null);
+      }
+
+      // --- MODAL FERIADOS ---
+      function openHolidaysModal() {
+        renderHolidaysList();
+        openModal('modal-holidays');
+      }
+
+      function renderHolidaysList() {
+        const yearFilter = document.getElementById('holiday-year-filter').value;
+        const sorted = appState.holidays
+          .filter(function (h) { return yearFilter === 'all' || h.date.indexOf(yearFilter) === 0; })
+          .sort(function (a, b) { return a.date.localeCompare(b.date); });
+
+        const container = document.getElementById('holidays-list');
+        if (sorted.length === 0) {
+          container.innerHTML = '<div class="p-4 text-center text-slate-400">No hay feriados para el filtro seleccionado.</div>';
+          return;
+        }
+        container.innerHTML = sorted.map(function (h) {
+          return '<div class="px-3.5 py-2.5 bg-white flex items-center justify-between gap-2">' +
+            '<div><span class="font-mono font-bold text-slate-800 mr-2">' + h.date + '</span><span class="text-slate-600">' + escapeHtml(h.name) + '</span></div>' +
+            '<button type="button" onclick="removeHoliday(\'' + h.date + '\')" class="text-rose-600 hover:underline font-semibold">Quitar</button>' +
+          '</div>';
+        }).join('');
+      }
+
+      function addHoliday(e) {
+        e.preventDefault();
+        const date = document.getElementById('holiday-date').value;
+        const name = document.getElementById('holiday-name').value.trim();
+        if (!date || !name) return;
+        if (appState.holidays.some(function (h) { return h.date === date; })) {
+          showToast('Esa fecha ya está registrada como feriado.', 'info');
+          return;
+        }
+        appState.holidays.push({ date: date, name: name });
+        saveState();
+        renderHolidaysList();
+        renderAll();
+        document.getElementById('holiday-name').value = '';
+        showToast('Feriado agregado.', 'success');
+      }
+
+      function removeHoliday(dateStr) {
+        appState.holidays = appState.holidays.filter(function (h) { return h.date !== dateStr; });
+        saveState();
+        renderHolidaysList();
+        renderAll();
+        showToast('Feriado eliminado.', 'info');
+      }
+
+      // --- RESPALDO JSON ---
+      function exportJSON() {
+        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'respaldo-vacaciones-redaccion-' + formatDateLocal(new Date()) + '.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Respaldo .json descargado.', 'success');
+      }
+
+      function importJSONFile(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || !Array.isArray(parsed.workers) || !Array.isArray(parsed.bookings)) {
+              throw new Error('Formato inválido');
+            }
+            appState = parsed;
+            if (!Array.isArray(appState.holidays)) appState.holidays = getChileHolidays2026_2027();
+            saveState();
+            renderAll();
+            closeModal('modal-backup');
+            showToast('Respaldo cargado correctamente.', 'success');
+          } catch (err) {
+            showToast('El archivo JSON no es válido.', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      }
+
+      // --- INFORME GEMINI AI ---
+      function getStoredApiKey() {
+        try {
+          return (localStorage.getItem(API_KEY_STORAGE) || '').trim();
+        } catch (err) {
+          return '';
+        }
+      }
+
+      function updateApiKeyIndicator() {
+        const key = getStoredApiKey();
+        const dot = document.getElementById('api-status-dot');
+        if (dot) {
+          dot.className = key.length > 10 ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-amber-300';
+        }
+      }
+
+      function openGeminiModal() {
+        document.getElementById('input-gemini-key').value = getStoredApiKey();
+        openModal('modal-gemini');
+      }
+
+      function saveApiKey() {
+        const val = document.getElementById('input-gemini-key').value.trim();
+        try {
+          if (val) localStorage.setItem(API_KEY_STORAGE, val);
+          else localStorage.removeItem(API_KEY_STORAGE);
+          updateApiKeyIndicator();
+          showToast(val ? 'API Key guardada en tu navegador.' : 'API Key eliminada.', 'success');
+        } catch (err) {
+          showToast('No se pudo guardar la API Key.', 'error');
+        }
+      }
+
+      function clearApiKey() {
+        try {
+          localStorage.removeItem(API_KEY_STORAGE);
+        } catch (err) {
+          console.warn(err);
+        }
+        document.getElementById('input-gemini-key').value = '';
+        updateApiKeyIndicator();
+        showToast('API Key borrada.', 'info');
+      }
+
+      function buildGeminiContext() {
+        const scope = document.getElementById('gemini-scope').value;
+        const monthsCount = scope === 'quarter' ? 3 : 1;
+        const startRange = formatDateLocal(new Date(currentYear, currentMonth, 1));
+        const endRange = formatDateLocal(new Date(currentYear, currentMonth + monthsCount, 0));
+
+        const redDays = [];
+        const amberDays = [];
+        const cur = parseDateLocal(startRange);
+        const end = parseDateLocal(endRange);
+        while (cur <= end) {
+          const key = formatDateLocal(cur);
+          if (isBusinessDay(key)) {
+            const cov = analyzeDayCoverage(key, null, null);
+            if (cov.level === 'red') redDays.push({ fecha: key, ausentes: cov.absentWorkers.map(function (w) { return w.name; }), alertas: cov.redReasons });
+            else if (cov.level === 'amber') amberDays.push({ fecha: key, ausentes: cov.absentWorkers.map(function (w) { return w.name; }), alertas: cov.amberReasons });
+          }
+          cur.setDate(cur.getDate() + 1);
+        }
+
+        return {
+          alcance: scope === 'quarter' ? ('Trimestre desde ' + MONTH_NAMES[currentMonth] + ' ' + currentYear) : (MONTH_NAMES[currentMonth] + ' ' + currentYear),
+          equipo: appState.workers.map(function (w) {
+            return { nombre: w.name, cargo: w.role, grupo: w.group, diasTotales: w.totalDays, saldoDisponible: w.totalDays - getWorkerUsedDays(w.id, null) };
+          }),
+          vacaciones: appState.bookings
+            .filter(function (b) { return b.startDate <= endRange && b.endDate >= startRange; })
+            .map(function (b) {
+              const w = appState.workers.find(function (x) { return x.id === b.workerId; });
+              return {
+                persona: w ? w.name : 'N/A',
+                cargo: w ? w.role : 'N/A',
+                inicio: b.startDate,
+                fin: b.endDate,
+                diasHabiles: getBusinessDaysInRange(b.startDate, b.endDate).businessDays.length,
+                estado: b.status === 'confirmed' ? 'Confirmado' : 'Tentativo',
+                nota: b.note || ''
+              };
+            }),
+          diasCriticosRojos: redDays,
+          diasAlertaAmbar: amberDays
+        };
+      }
+
+      async function fetchWithBackoff(url, options) {
+        let delay = 1000;
+        for (let attempt = 0; attempt <= 3; attempt++) {
+          const res = await fetch(url, options);
+          if (res.ok) return res;
+          if ((res.status === 429 || res.status >= 500) && attempt < 3) {
+            await new Promise(function (r) { setTimeout(r, delay); });
+            delay *= 2;
+            continue;
+          }
+          return res;
+        }
+      }
+
+      async function generateGeminiReport() {
+        const apiKey = getStoredApiKey();
+        const body = document.getElementById('gemini-report-body');
+        if (!apiKey) {
+          body.innerHTML = '<div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">Ingresa tu <strong>API Key de Google AI Studio</strong> arriba y haz clic en <strong>Guardar</strong>, o usa el botón <strong>Análisis Rápido Local</strong> sin API Key.</div>';
+          return;
+        }
+
+        const btn = document.getElementById('btn-run-gemini');
+        const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey);
+        const ctx = buildGeminiContext();
+
+        const systemPrompt = 'Eres Director de Recursos Humanos y Operaciones de un medio de comunicación en Chile. Redacta un informe ejecutivo en español para el Editor en Jefe sobre el calendario de vacaciones (solo días hábiles).\n' +
+          'Usa exactamente estas 4 secciones en Markdown (##):\n' +
+          '## 1. Resumen de Cobertura\n' +
+          '## 2. Vacíos Críticos y Choques por Área\n' +
+          '## 3. Bloques Tentativos y Recomendaciones de Reagendamiento\n' +
+          '## 4. Alertas de Saldo y Cobertura Cruzada\n\n' +
+          'Usa etiquetas [ALTA], [MEDIA] o [BAJA], menciona nombres reales, cargos y fechas exactas (YYYY-MM-DD).';
+
+        btn.disabled = true;
+        btn.textContent = 'Analizando...';
+        body.innerHTML = '<div class="py-10 text-center space-y-2"><div class="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto"></div><p class="text-xs font-semibold text-slate-600">Gemini está analizando el calendario...</p></div>';
+
+        try {
+          const res = await fetchWithBackoff(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: JSON.stringify(ctx, null, 2) }] }],
+              systemInstruction: { parts: [{ text: systemPrompt }] }
+            })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] ? data.candidates[0].content.parts[0].text : '';
+          if (!text) throw new Error('Respuesta vacía');
+
+          lastReportRawText = text;
+          body.innerHTML = renderMarkdownExecutive(text);
+          document.getElementById('btn-copy-report').disabled = false;
+          document.getElementById('btn-print-report').disabled = false;
+          showToast('Informe Gemini generado.', 'success');
+        } catch (err) {
+          body.innerHTML = '<div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900">No se pudo conectar con Gemini API. Verifica que tu API Key sea válida o utiliza el <strong>Análisis Rápido Local</strong>.</div>';
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '✨ Generar con Gemini';
+        }
+      }
+
+      function generateLocalReport() {
+        const ctx = buildGeminiContext();
+        const tentatives = ctx.vacaciones.filter(function (b) { return b.estado === 'Tentativo'; });
+        const overdrafts = ctx.equipo.filter(function (w) { return w.saldoDisponible < 0; });
+
+        let md = '## 1. Resumen de Cobertura\n';
+        md += '- **Alcance:** ' + ctx.alcance + '.\n';
+        md += '- **Bloques en el período:** ' + ctx.vacaciones.length + ' (' + tentatives.length + ' tentativos).\n';
+        md += '- **Riesgo:** ' + ctx.diasCriticosRojos.length + ' días hábiles en **ROJO** y ' + ctx.diasAlertaAmbar.length + ' en **ÁMBAR**.\n';
+
+        md += '\n## 2. Vacíos Críticos y Choques por Área\n';
+        if (ctx.diasCriticosRojos.length === 0) {
+          md += '- [BAJA] No se registran vacíos críticos en este período.\n';
+        } else {
+          ctx.diasCriticosRojos.slice(0, 12).forEach(function (d) {
+            md += '- [ALTA] **' + d.fecha + '**: ' + d.alertas.join(' • ') + ' (' + d.ausentes.join(', ') + ').\n';
+          });
+        }
+
+        md += '\n## 3. Bloques Tentativos y Recomendaciones de Reagendamiento\n';
+        if (tentatives.length === 0) {
+          md += '- [BAJA] No hay solicitudes tentativas pendientes.\n';
+        } else {
+          tentatives.forEach(function (t) {
+            md += '- [MEDIA] **' + t.persona + '** (' + t.cargo + '): ' + t.inicio + ' → ' + t.fin + ' (' + t.diasHabiles + ' d.h.). Haz clic en el bloque en el calendario y usa **"✨ Sugerir fechas libres cercanas"** si tiene choques.\n';
+          });
+        }
+
+        md += '\n## 4. Alertas de Saldo y Cobertura Cruzada\n';
+        if (overdrafts.length > 0) {
+          overdrafts.forEach(function (w) {
+            md += '- [ALTA] **' + w.nombre + '** excede su saldo por ' + Math.abs(w.saldoDisponible) + ' días hábiles.\n';
+          });
+        } else {
+          md += '- [BAJA] Todos los integrantes se encuentran dentro de su saldo anual de días hábiles.\n';
+        }
+
+        lastReportRawText = md;
+        document.getElementById('gemini-report-body').innerHTML = renderMarkdownExecutive(md);
+        document.getElementById('btn-copy-report').disabled = false;
+        document.getElementById('btn-print-report').disabled = false;
+        showToast('Análisis local generado.', 'info');
+      }
+
+      function renderMarkdownExecutive(md) {
+        const lines = md.split('\n');
+        let html = '<div class="space-y-2.5 text-sm text-slate-700 leading-relaxed">';
+        let inList = false;
+
+        lines.forEach(function (raw) {
+          let line = escapeHtml(raw.trim());
+          if (!line) {
+            if (inList) { html += '</ul>'; inList = false; }
+            return;
+          }
+          line = line
+            .replace(/\[ALTA\]/g, '<span class="inline-block px-1.5 py-0.5 text-[10px] font-bold rounded bg-rose-100 text-rose-700 mr-1">ALTA</span>')
+            .replace(/\[MEDIA\]/g, '<span class="inline-block px-1.5 py-0.5 text-[10px] font-bold rounded bg-amber-100 text-amber-800 mr-1">MEDIA</span>')
+            .replace(/\[BAJA\]/g, '<span class="inline-block px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-100 text-emerald-700 mr-1">BAJA</span>')
+            .replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>');
+
+          if (line.indexOf('## ') === 0) {
+            if (inList) { html += '</ul>'; inList = false; }
+            html += '<h4 class="text-sm font-bold text-slate-900 pt-2 pb-1 border-b border-slate-200">' + line.slice(3) + '</h4>';
+          } else if (line.indexOf('- ') === 0 || line.indexOf('* ') === 0) {
+            if (!inList) { html += '<ul class="list-disc pl-5 space-y-1">'; inList = true; }
+            html += '<li>' + line.slice(2) + '</li>';
+          } else {
+            if (inList) { html += '</ul>'; inList = false; }
+            html += '<p>' + line + '</p>';
+          }
+        });
+        if (inList) html += '</ul>';
+        html += '</div>';
+        return html;
+      }
+
+      function copyReport() {
+        if (!lastReportRawText) return;
+        const ta = document.createElement('textarea');
+        ta.value = lastReportRawText;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Informe copiado al portapapeles.', 'success');
+      }
+
+      // --- UTILIDADES UI ---
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+
+      function openConfirmModal(title, message, onConfirm) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        document.getElementById('confirm-ok-btn').onclick = function () {
+          closeModal('modal-confirm');
+          onConfirm();
+        };
+        openModal('modal-confirm');
+      }
+
+      function showToast(message, type) {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const colors = {
+          success: 'bg-emerald-600 text-white',
+          error: 'bg-rose-600 text-white',
+          info: 'bg-slate-900 text-white'
+        };
+        toast.className = 'px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold pointer-events-auto transition-all ' + (colors[type] || colors.info);
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(function () { toast.remove(); }, 3000);
+      }
+
+      // --- EXPONER FUNCIONES EN WINDOW ---
+      window.openModal = openModal;
+      window.closeModal = closeModal;
+      window.openPersonModal = openPersonModal;
+      window.savePerson = savePerson;
+      window.quickSetRole = quickSetRole;
+      window.selectSwatchColor = selectSwatchColor;
+      window.renderColorSwatches = renderColorSwatches;
+      window.requestDeleteWorker = requestDeleteWorker;
+      window.renderTeamSidebar = renderTeamSidebar;
+      window.openBookingModal = openBookingModal;
+      window.updateBookingPreview = updateBookingPreview;
+      window.suggestFreeAlternatives = suggestFreeAlternatives;
+      window.applySuggestedRange = applySuggestedRange;
+      window.saveBooking = saveBooking;
+      window.requestDeleteBooking = requestDeleteBooking;
+      window.openDayDetailModal = openDayDetailModal;
+      window.assignFromSelectedDay = assignFromSelectedDay;
+      window.changeMonth = changeMonth;
+      window.goToToday = goToToday;
+      window.dismissPendingBanner = dismissPendingBanner;
+      window.openHolidaysModal = openHolidaysModal;
+      window.renderHolidaysList = renderHolidaysList;
+      window.addHoliday = addHoliday;
+      window.removeHoliday = removeHoliday;
+      window.exportJSON = exportJSON;
+      window.importJSONFile = importJSONFile;
+      window.openGeminiModal = openGeminiModal;
+      window.saveApiKey = saveApiKey;
+      window.clearApiKey = clearApiKey;
+      window.generateGeminiReport = generateGeminiReport;
+      window.generateLocalReport = generateLocalReport;
+      window.copyReport = copyReport;
+
+      // --- INICIALIZACIÓN ---
+      window.addEventListener('DOMContentLoaded', function () {
+        updateApiKeyIndicator();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
